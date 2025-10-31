@@ -162,7 +162,98 @@ app.post('/tools/pay_bill', async (req, res) => {
   res.json(result);
 });
 
+// Add manifest endpoint to expose available tools
+app.get('/manifest', (req, res) => {
+  console.log(`📋 [MCP HTTP] Manifest endpoint called`);
+  
+  const manifest = {
+    name: "ecocash-mcp-server",
+    version: "1.0.0",
+    description: "EcoCash mobile wallet operations server with MCP protocol support",
+    capabilities: {
+      tools: true,
+      resources: false,
+      prompts: false
+    },
+    tools: [
+      {
+        name: "verify_pin",
+        description: "Verify EcoCash PIN for a phone number",
+        inputSchema: {
+          type: "object",
+          properties: {
+            phone: {
+              type: "string",
+              description: "Phone number"
+            },
+            pin: {
+              type: "string", 
+              description: "PIN code"
+            }
+          },
+          required: ["phone", "pin"]
+        }
+      },
+      {
+        name: "check_balance",
+        description: "Check EcoCash wallet balance for a phone number",
+        inputSchema: {
+          type: "object",
+          properties: {
+            phone: {
+              type: "string",
+              description: "Phone number"
+            }
+          },
+          required: ["phone"]
+        }
+      },
+      {
+        name: "pay_bill",
+        description: "Pay a bill using EcoCash wallet",
+        inputSchema: {
+          type: "object",
+          properties: {
+            phone: {
+              type: "string",
+              description: "Phone number"
+            },
+            billerCode: {
+              type: "string",
+              description: "Biller code"
+            },
+            amount: {
+              type: "string",
+              description: "Amount to pay"
+            }
+          },
+          required: ["phone", "billerCode", "amount"]
+        }
+      }
+    ]
+  };
+  
+  console.log(`✅ [MCP HTTP] Manifest served with ${manifest.tools.length} tools`);
+  res.json(manifest);
+});
+
+// Add tools list endpoint
+app.get('/tools', (req, res) => {
+  console.log(`🛠️ [MCP HTTP] Tools list endpoint called`);
+  
+  const tools = [
+    "verify_pin",
+    "check_balance", 
+    "pay_bill"
+  ];
+  
+  console.log(`✅ [MCP HTTP] Tools list served: ${tools.join(', ')}`);
+  res.json({ tools });
+});
+
 console.log("✅ [MCP SERVER] HTTP endpoints registered successfully");
+console.log("📋 [MCP SERVER] Manifest available at: http://localhost:4000/manifest");
+console.log("🛠️ [MCP SERVER] Tools list available at: http://localhost:4000/tools");
 
 // Create HTTP transport and connect
 console.log("🔧 [MCP SERVER] Creating HTTP transport and connecting...");
